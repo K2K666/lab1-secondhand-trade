@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+var/
+.coverage
+.hypothesis/
+.ruff_cache/
+coverage.json
+fuzz-fixed.json

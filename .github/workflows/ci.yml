@@ -1,0 +1,35 @@
+# All branch pushes and pull requests run the entire test suite.
+name: Lab4 Python Quality
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install analysis and test tools
+        run: python -m pip install -r requirements-dev.txt
+      - name: Static checks
+        run: python -m ruff check code/campus_trade --select E,F,I --ignore E501
+      - name: Unit and HTTP integration tests with coverage
+        working-directory: code
+        run: |
+          python -m coverage run --branch --source=campus_trade -m unittest discover -s tests -v
+          python -m coverage report
+          python -m coverage json -o coverage.json
+      - name: Fuzz regression
+        run: python tools/fuzz_inputs.py --output fuzz-fixed.json
+      - name: Preserve test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab4-test-evidence
+          path: |
+            code/coverage.json
+            fuzz-fixed.json
